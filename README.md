@@ -49,24 +49,5 @@ SLURMRESTD_VERSION=v0.0.40
     *   Select an identity provider (e.g., Google, ORCID, or your University).
     *   Upon success, you will be redirected to the Job Dashboard.
 
-## 🛡️ Threat Model & Mitigations
 
-This system is designed with a "Zero Trust" approach to job submission. Below are the top 8 identified threats and their mitigations.
-
-| Threat | Description | Mitigation Implemented |
-| :--- | :--- | :--- |
-| **1. Identity Spoofing** | Attacker tries to submit jobs as another user. | **Trusted Header Proxy**: The backend is the *only* entity allowed to talk to `slurmrestd`. It strictly validates the OIDC identity before injecting the `X-SLURM-USER-NAME` header. |
-| **2. Command Injection** | User injects malicious shell commands (e.g., `; rm -rf /`) into input fields. | **Structured Generation**: The backend generates the SBATCH script programmatically from validated fields. Inputs are sanitized, and raw script injection is restricted. |
-| **3. Privilege Escalation** | User A accesses User B's job details or logs. | **Row-Level Authorization**: All database queries are scoped by `user_id`. A user can only view/cancel jobs linked to their specific OIDC `sub` (Subject ID). |
-| **4. Token Theft (XSS)** | Malicious JS steals the OIDC Access Token from the browser. | **Short-Lived Sessions**: OIDC tokens are exchanged immediately. In a full production setup, we recommend moving to HttpOnly cookies for the session to prevent JS access entirely. |
-| **5. Replay Attacks** | Attacker intercepts the authorization code to log in. | **PKCE Enforced**: The frontend uses Proof Key for Code Exchange (PKCE). The authorization code cannot be exchanged without the cryptographic verifier held by the client. |
-| **6. Denial of Service** | User floods the scheduler with thousands of submissions. | **Rate Limiting**: (Recommended for Prod) API gateways should limit requests per IP/User to `slurmrestd` endpoints to prevent scheduler saturation. |
-| **7. SSRF** | User tricks the backend into hitting internal network endpoints. | **Strict Config**: The `SLURMRESTD_URL` is defined via server-side environment variables, never user input. |
-| **8. Insecure Defaults** | Running in "Mock Mode" or with debug keys in production. | **Environment Checks**: The application defaults to secure settings. `MOCK_SLURM` must be explicitly enabled to bypass real authentication. |
-
-## 🧪 Testing
-
-To run the backend test suite:
-```
-docker-compose exec backend pytest
 ```
