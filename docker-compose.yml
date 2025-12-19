@@ -1,0 +1,49 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: slurmuser
+      POSTGRES_PASSWORD: slurmpassword
+      POSTGRES_DB: slurmportal
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U slurmuser -d slurmportal"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    environment:
+      DATABASE_URL: postgresql://slurmuser:slurmpassword@db:5432/slurmportal
+      CILOGON_CLIENT_ID: ${CILOGON_CLIENT_ID}
+      CILOGON_CLIENT_SECRET: ${CILOGON_CLIENT_SECRET}
+      CILOGON_REDIRECT_URI: http://localhost:5173/callback
+      FRONTEND_ORIGIN: http://localhost:5173
+      SLURMRESTD_URL: ${SLURMRESTD_URL:-http://mock-slurm:8080}
+      SLURMRESTD_VERSION: v0.0.40
+      SECRET_KEY: ${SECRET_KEY:-supersecretkeychangeinproduction}
+      MOCK_SLURM: "true" # Set to false in prod
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  frontend:
+    build: ./frontend
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:8000
+      VITE_CILOGON_CLIENT_ID: ${CILOGON_CLIENT_ID}
+      VITE_CILOGON_REDIRECT_URI: http://localhost:5173/callback
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
