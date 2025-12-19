@@ -10,7 +10,15 @@ A multi-user web interface for High Performance Computing clusters, integrating 
    - Callback URI: `http://localhost:5173/callback`
 
 ### Configuration
-Create a `.env` file in `backend/`.
+Create a `.env` file in `backend/` by copying the example file:
+```bash
+cp backend/.env.example backend/.env
+```
+Then, edit `backend/.env` with your CILogon client ID, secret, and a long, random string for `SECRET_KEY`.
+
+<details>
+<summary>Example `.env` content</summary>
+
 ```
 #Database Configuration
 DATABASE_URL=postgresql://slurmuser:slurmpassword@db:5432/slurmportal
@@ -31,12 +39,13 @@ MOCK_SLURM=true
 SLURMRESTD_URL=http://slurm-host:6820
 SLURMRESTD_VERSION=v0.0.40
 ```
-
+</details>
 
 ## 🚀 Getting Started
 
+### Development
 1.  **Build and Run**:
-    ```
+    ```bash
     docker-compose up --build
     ```
 
@@ -44,7 +53,15 @@ SLURMRESTD_VERSION=v0.0.40
     *   **Frontend**: Open [http://localhost:5173](http://localhost:5173) in your browser.
     *   **API Docs**: Open [http://localhost:8000/docs](http://localhost:8000/docs) to see the Swagger UI.
 
-3.  **Login**:
-    *   Click "Log in with CILogon".
-    *   Select an identity provider (e.g., Google, ORCID, or your University).
-    *   Upon success, you will be redirected to the Job Dashboard.
+### Production
+1.  **Build and Run**:
+    ```bash
+    docker-compose up --build frontend-prod
+    ```
+2.  **Access the Application**:
+    *   **Frontend**: Open [http://localhost:80](http://localhost:80) in your browser.
+
+## Login
+- Click "Log in with CILogon".
+- Select an identity provider (e.g., Google, ORCID, or your University).
+- Upon success, you will be redirected to the Job Dashboard.

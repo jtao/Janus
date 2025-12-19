@@ -18,16 +18,18 @@ services:
   backend:
     build: ./backend
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
+    env_file:
+      - ./backend/.env
     environment:
       DATABASE_URL: postgresql://slurmuser:slurmpassword@db:5432/slurmportal
       CILOGON_CLIENT_ID: ${CILOGON_CLIENT_ID}
       CILOGON_CLIENT_SECRET: ${CILOGON_CLIENT_SECRET}
-      CILOGON_REDIRECT_URI: http://localhost:5173/callback
-      FRONTEND_ORIGIN: http://localhost:5173
-      SLURMRESTD_URL: ${SLURMRESTD_URL:-http://mock-slurm:8080}
-      SLURMRESTD_VERSION: v0.0.40
-      SECRET_KEY: ${SECRET_KEY:-supersecretkeychangeinproduction}
-      MOCK_SLURM: "true" # Set to false in prod
+      CILOGON_REDIRECT_URI: ${CILOGON_REDIRECT_URI}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN}
+      SLURMRESTD_URL: ${SLURMRESTD_URL}
+      SLURMRESTD_VERSION: ${SLURMRESTD_VERSION}
+      SECRET_KEY: ${SECRET_KEY}
+      MOCK_SLURM: ${MOCK_SLURM}
     ports:
       - "8000:8000"
     depends_on:
@@ -42,6 +44,15 @@ services:
       VITE_API_URL: http://localhost:8000
       VITE_CILOGON_CLIENT_ID: ${CILOGON_CLIENT_ID}
       VITE_CILOGON_REDIRECT_URI: http://localhost:5173/callback
+    depends_on:
+      - backend
+
+  frontend-prod:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile.prod
+    ports:
+      - "80:80"
     depends_on:
       - backend
 
