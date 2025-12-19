@@ -48,6 +48,3 @@ SLURMRESTD_VERSION=v0.0.40
     *   Click "Log in with CILogon".
     *   Select an identity provider (e.g., Google, ORCID, or your University).
     *   Upon success, you will be redirected to the Job Dashboard.
-
-
-```
